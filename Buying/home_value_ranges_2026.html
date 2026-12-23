@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Values by Area, 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: transparent;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+            height: 100%;
+            width: 100%;
+        }
+        .container {
+            width: 100%;
+            height: 100vh;
+            padding: 20px;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin: 0 0 10px 0;
+            font-size: clamp(18px, 3.5vw, 28px);
+            font-weight: bold;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin: 0 0 20px 0;
+            font-size: clamp(14px, 2.5vw, 20px);
+            font-weight: normal;
+        }
+        #chartContainer {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Home Values by Area, 2026</h1>
+        <h2>Lower-priced, middle, and higher-priced homes, October 2026</h2>
+        <div id="chartContainer">
+            <canvas id="chart" role="img" aria-label="Range chart of home values in October 2026, from lower-priced to higher-priced homes, with the middle value marked: U.S. $196K to $705K, middle $364K; Illinois $153K to $514K, middle $296K; Chicago $201K to $621K, middle $337K; Champaign $151K to $380K, middle $234K; Urbana $128K to $310K, middle $203K; Springfield $81K to $321K, middle $169K.">
+                <p>Range chart of home values in October 2026, from lower-priced to higher-priced homes, with the middle value marked: U.S. $196K to $705K, middle $364K; Illinois $153K to $514K, middle $296K; Chicago $201K to $621K, middle $337K; Champaign $151K to $380K, middle $234K; Urbana $128K to $310K, middle $203K; Springfield $81K to $321K, middle $169K.</p>
+            </canvas>
+        </div>
+    </div>
+
+    <script>
+        const small = window.innerWidth < 600;
+        const money = v => '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
+        const ctx = document.getElementById('chart').getContext('2d');
+
+        const areas = [{"name": "U.S.", "low": 195708, "mid": 364288, "high": 704989, "color": "#0D605E"}, {"name": "Illinois", "low": 152915, "mid": 295631, "high": 514196, "color": "#13294B"}, {"name": "Chicago", "low": 201433, "mid": 336918, "high": 621263, "color": "#D50032"}, {"name": "Champaign", "low": 151283, "mid": 233908, "high": 379564, "color": "#FF5F0F"}, {"name": "Urbana", "low": 128479, "mid": 202706, "high": 310391, "color": "#FF5F0F"}, {"name": "Springfield", "low": 81429, "mid": 168844, "high": 321333, "color": "#003366"}];
+        const kfmt = v => '$' + Math.round(v / 1000).toLocaleString('en-US') + 'K';
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: areas.map(a => a.name),
+                datasets: [{
+                    label: 'Range of home values',
+                    data: areas.map(a => [a.low, a.high]),
+                    backgroundColor: areas.map(a => a.color),
+                    borderWidth: 0,
+                    barThickness: small ? 5 : 7,
+                    borderSkipped: false,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'bottom', onClick: null, labels: { usePointStyle: true, pointStyleWidth: 34, padding: 15, font: { size: small ? 12 : 16 }, color: '#333', generateLabels: () => { const mk = draw => { const c = document.createElement('canvas'); c.width = 34; c.height = 16; draw(c.getContext('2d')); return c; }; return [ { text: 'Middle-tier value', pointStyle: mk(x => { x.fillStyle = '#555'; x.beginPath(); x.arc(17, 8, 6, 0, Math.PI * 2); x.fill(); }), lineWidth: 0, strokeStyle: 'transparent', fillStyle: 'transparent', fontColor: '#333' }, { text: 'Lower- to higher-priced homes', pointStyle: mk(x => { x.strokeStyle = '#555'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(4, 8); x.lineTo(30, 8); x.stroke(); }), lineWidth: 0, strokeStyle: 'transparent', fillStyle: 'transparent', fontColor: '#333' } ]; } } },
+                    tooltip: {
+                        callbacks: {
+                            label: c => {
+                                const a = areas[c.dataIndex];
+                                return ['Lower-priced homes: ' + money(a.low), 'Middle: ' + money(a.mid), 'Higher-priced homes: ' + money(a.high)];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        min: 0,
+                        max: 900000,
+                        grid: { color: '#e5e5e5' },
+                        ticks: { stepSize: 300000, callback: v => money(v), font: { size: small ? 11 : 14 }, color: '#333' }
+                    },
+                    y: {
+                        grid: { display: false },
+                        afterFit: s => { s.width += small ? 40 : 52; },
+                        ticks: { crossAlign: 'far', font: { size: small ? 11 : 14, weight: 'bold' }, color: '#333' }
+                    }
+                },
+                layout: { padding: { top: 6, bottom: 4, right: small ? 16 : 24 } }
+            },
+            plugins: [{
+                afterDatasetsDraw: function(chart) {
+                    const ctx = chart.ctx, xs = chart.scales.x;
+                    chart.getDatasetMeta(0).data.forEach((bar, i) => {
+                        const a = areas[i], y = bar.y;
+                        const xm = xs.getPixelForValue(a.mid), xl = xs.getPixelForValue(a.low), xh = xs.getPixelForValue(a.high);
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(xm, y, small ? 6 : 8, 0, Math.PI * 2);
+                        ctx.fillStyle = a.color;
+                        ctx.fill();
+                        ctx.lineWidth = 2;
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.stroke();
+                        ctx.textBaseline = 'bottom';
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = '#1a1a1a';
+                        ctx.font = 'bold ' + (small ? '10px' : '12px') + ' Arial';
+                        ctx.fillText(money(a.mid), xm, y - (small ? 8 : 10));
+                        ctx.textBaseline = 'middle';
+                        ctx.fillStyle = '#555';
+                        ctx.font = (small ? '9px' : '11px') + ' Arial';
+                        ctx.textAlign = 'right';
+                        ctx.fillText(money(a.low), xl - (small ? 5 : 7), y);
+                        ctx.textAlign = 'left';
+                        ctx.fillText(money(a.high), xh + (small ? 5 : 7), y);
+                        ctx.restore();
+                    });
+                }
+            }]
+        });
+
+        window.addEventListener('resize', function() {
+            chart.resize();
+        });
+    </script>
+</body>
+</html>
